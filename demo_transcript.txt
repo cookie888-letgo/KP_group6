@@ -1,0 +1,107 @@
+
+==================================================
+   THE CLOCKWORK VAULT  --  a text adventure
+==================================================
+Steal the SUNSTONE from the sealed vault and carry
+it back to the Entrance Hall before the torch dies.
+Two adversaries roam the ruins. Good luck.
+
+COMMANDS (type a command, then press Enter):
+  go <dir> / <dir>   move: north south east west (n s e w)
+  take <item>        pick up: key torch potion gem scroll sunstone
+  drop <item>        put an item down
+  use <item>         drink potion / trim torch / read scroll
+  inventory (i)      show your pack and load
+  map (m)            draw the map
+  look (l)           describe the room again
+  help (?)           show this list
+  quit (q)           leave the game
+
+  (fixed random seed; use start_random. for a new game)
+  === MAP (north is up) ===
+     [?]  [?]  [?]
+     [?]  [?]  [?]
+     [P]  [?]  [?]
+  P=you T=thief C=chaser *=Sunstone $=gem .=seen ?=unseen
+
+
+-- Entrance Hall --
+  The way out is here. Cold air drifts down the stairs.
+  Exits: [north,east]
+  [Turn 0/30 | HP 10 | Torch 25 | Load 0/6 | Score 70]
+> map
+  === MAP (north is up) ===
+     [?]  [?]  [?]
+     [?]  [?]  [?]
+     [P]  [?]  [?]
+  P=you T=thief C=chaser *=Sunstone $=gem .=seen ?=unseen
+
+
+-- Entrance Hall --
+  The way out is here. Cold air drifts down the stairs.
+  Exits: [north,east]
+  [Turn 0/30 | HP 10 | Torch 25 | Load 0/6 | Score 70]
+> go north
+  * A loose stone falls from the ceiling! (-1 HP)
+  You go north. Library
+  chaser is right here with you!
+  chaser lashes out. (-2 HP)
+
+-- Library --
+  Shelves of crumbling books. Something glints between them.
+  Exits: [north,south,east]
+  Here: [an iron key,an old scroll]
+  DANGER: [chaser]
+  [Turn 1/30 | HP 7 | Torch 23 | Load 0/6 | Score 59]
+> take key
+  You pick up an iron key.
+
+-- Library --
+  Shelves of crumbling books. Something glints between them.
+  Exits: [north,south,east]
+  Here: [an old scroll]
+  [Turn 2/30 | HP 7 | Torch 21 | Load 1/6 | Score 55]
+> go east
+  You go east. Sealed Vault
+
+-- Sealed Vault --
+  A heavy iron door. The Sunstone is said to rest here.
+  Exits: [north,south,east,west]
+  Here: [the SUNSTONE]
+  [Turn 3/30 | HP 7 | Torch 19 | Load 1/6 | Score 56]
+> take sunstone
+  You pick up the SUNSTONE.
+  chaser is right here with you!
+  chaser lashes out. (-2 HP)
+
+-- Sealed Vault --
+  A heavy iron door. The Sunstone is said to rest here.
+  Exits: [north,south,east,west]
+  DANGER: [chaser]
+  [Turn 4/30 | HP 5 | Torch 17 | Load 4/6 | Score 84]
+> inventory
+  You are carrying:
+    - the SUNSTONE (3 weight)
+    - an iron key (1 weight)
+  Load 4/6, slots 2/4, spare load 2
+
+-- Sealed Vault --
+  A heavy iron door. The Sunstone is said to rest here.
+  Exits: [north,south,east,west]
+  DANGER: [chaser]
+  [Turn 4/30 | HP 5 | Torch 17 | Load 4/6 | Score 84]
+> go west
+  You go west. Library
+
+-- Library --
+  Shelves of crumbling books. Something glints between them.
+  Exits: [north,south,east]
+  Here: [an old scroll]
+  [Turn 5/30 | HP 5 | Torch 15 | Load 4/6 | Score 80]
+> go south
+  You go south. Entrance Hall
+
+*** YOU WIN ***
+You carry the Sunstone back into the daylight.
+  Final score: 176
+
