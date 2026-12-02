@@ -1,0 +1,47 @@
+(define (problem clockwork-vault-opening)
+  (:domain clockwork-vault)
+  (:objects
+    thief chaser - adversary
+    entrance gallery armory library vault crypt cellar passage shrine - room
+    key torch potion gem scroll sunstone - item
+  )
+
+  (:init
+    (at thief shrine)
+    (at chaser cellar)
+    (player_at entrance)
+    (item_at key library)
+    (item_at torch gallery)
+    (item_at potion armory)
+    (item_at gem crypt)
+    (item_at scroll library)
+    (item_at sunstone vault)
+
+    (link entrance library)
+    (link library entrance)
+    (link entrance gallery)
+    (link gallery entrance)
+    (link gallery vault)
+    (link vault gallery)
+    (link gallery armory)
+    (link armory gallery)
+    (link armory crypt)
+    (link crypt armory)
+    (link library cellar)
+    (link cellar library)
+    (link library vault)
+    (link vault library)
+    (link vault passage)
+    (link passage vault)
+    (link vault crypt)
+    (link crypt vault)
+    (link crypt shrine)
+    (link shrine crypt)
+    (link cellar passage)
+    (link passage cellar)
+    (link passage shrine)
+    (link shrine passage)
+  )
+
+  (:goal (and (carrying thief sunstone)))
+)
