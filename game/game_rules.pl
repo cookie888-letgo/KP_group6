@@ -7,7 +7,11 @@
 %   只要他们的 planning/ 或 adversary/ 模块里定义了 pddl_adversary_tick/0，
 %   adversary_turn/0 就会自动改用它来驱动敌人；没定义时用下面这个
 %   内置的随机敌人（保证我这部分单独就能跑通、能演示）。
-%   无论谁驱动敌人，"同房间遭遇"都统一由 resolve_encounters/0 处理。
+%   v2（按《成员一 / 成员二统一裁决》）：钩子成功接管时，引擎不再
+%   自动追加伤害或遭遇 —— 世界里发生的每一件事都来自 plan 里的显式
+%   动作，transcript 才能形成完整证据链；
+%   只有钩子不存在 / 抛错 / 失败、回退到内置敌人时，才保留
+%   resolve_encounters/0（内置演示路径行为与改动前完全一致）。
 % ============================================================
 
 :- use_module(library(lists)).
@@ -33,8 +37,10 @@ lose_condition('Your torch burned out in the dark.') :-
     kb_torch(F), F =< 0, !.
 lose_condition('You ran out of time.') :-
     kb_turn(T), kb_max_turns(M), T >= M, !.
+% 与文案一致：带着宝"跑掉"才判负，不是一碰就输。
+% 裁决双保险：legal_action(take) 已禁止敌人拿 sunstone，这里只作防御兜底。
 lose_condition('The thief got away with the Sunstone.') :-
-    kb_carried(_, sunstone), !.
+    kb_carried(A, sunstone), kb_adversary_room(A, R), R \== vault, !.
 
 % ---- 计分：探索房间数、剩余资源、宝物、回合惩罚（全是算术）----
 compute_score(Score) :-
@@ -48,15 +54,40 @@ compute_score(Score) :-
     Score is max(0, S0).
 
 % ---- 敌人回合 ----
-adversary_turn :-
+% 两路驱动（裁决 2a）：
+%   钩子成功  -> 只执行 plan 的显式动作，不调用 resolve_encounters，
+%                 于是"plan 里一次 attack"只扣一次血；
+%   钩子缺失 / 失败 / 抛错、且本回合尚无动作生效 -> 回退内置随机敌人
+%                 + resolve_encounters（内置基线行为不变）。
+% v3（按《给成员一-游戏规则与回退修正》第 5 节修回退）：
+%   钩子「先执行了规划动作、随后才失败 / 抛错」时，本回合已有动作生效，
+%   **不再回退**；否则同一回合既有 plan 动作又有内置动作，会出现
+%   「小偷先到 passage、又被内置逻辑移回 shrine」的重复驱动。
+%   判据复用引擎动作预算：剩余额度 < 满额 == 本回合至少 1 个动作已成功。
+%   Prolog 回溯不撤销 assert/retract 的副作用，所以钩子失败后仍读得到扣减值。
+% ignore/1 是纯加固：钩子即使失败也不会把主循环带崩。
+adversary_turn :- ignore(adversary_turn_).
+
+adversary_turn_ :-
     (   current_predicate(pddl_adversary_tick/0)
-    ->  catch(pddl_adversary_tick,
-              E,
-              ( format('  [PDDL hook error: ~w -- using built-in AI]~n', [E]),
-                builtin_adversary_tick ))
-    ;   builtin_adversary_tick
-    ),
-    resolve_encounters.
+    ->  (   catch(( pddl_adversary_tick -> true ; fail ),
+                  E,
+                  ( format('  [PDDL hook error: ~w]~n', [E]), fail ))
+        ->  true
+        ;   planned_action_done
+        ->  true
+        ;   format('  [fallback: built-in AI]~n'),
+            builtin_adversary_tick, resolve_encounters
+        )
+    ;   builtin_adversary_tick, resolve_encounters
+    ).
+
+% 本回合是否已有规划动作成功执行（v3 回退判据）
+% enemy_actions_left 按玩家回合补满，每次 api_execute_action 成功扣 1。
+planned_action_done :-
+    enemy_action_budget(B),
+    kb_enemy_actions_left(N),
+    N < B.
 
 % 内置随机敌人：chaser 有 60% 概率朝玩家最近的房间走，其余随机游荡
 builtin_adversary_tick :-
