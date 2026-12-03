@@ -1,4 +1,4 @@
-:- module(adversary_manager, [reset_adversary/1, adversary_tick/0]).
+:- module(adversary_manager, [reset_adversary/1, reset_adversary/2, adversary_tick/0]).
 :- use_module(state_converter).
 :- use_module(goal_manager).
 :- use_module(plan_monitor).
@@ -8,8 +8,11 @@
 :- dynamic session/5.
 
 reset_adversary(Backend) :-
+    reset_adversary(Backend, []).
+
+reset_adversary(Backend, Opening) :-
     retractall(session(_, _, _, _, _)),
-    assertz(session(Backend, guard, -1, none, [])).
+    assertz(session(Backend, guard, -1, guard_corridor, Opening)).
 
 adversary_tick :-
     (   session(Backend, OldPhase, LastTurn, OldGoal, Queue),

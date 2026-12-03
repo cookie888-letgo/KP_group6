@@ -1,4 +1,4 @@
-:- user:ensure_loaded('../member3_run.pl').
+:- user:ensure_loaded('member3_fixture.pl').
 :- use_module('../adversary/state_converter').
 :- use_module('../adversary/goal_manager').
 :- use_module('../adversary/plan_monitor').
@@ -12,7 +12,7 @@ setup_demo :-
 
 turn(Command) :-
     user:execute_command(Command), user:check_outcome,
-    (user:kb_status(running) -> user:adversary_turn, user:check_outcome ; true).
+    (user:kb_status(running) -> user:adversary_tick, user:check_outcome ; true).
 
 test(two_phases_win, [setup(setup_demo)]) :-
     turn(go(north)), assertion(user:kb_adversary_room(chaser, library)),
@@ -27,7 +27,7 @@ test(two_phases_win, [setup(setup_demo)]) :-
 test(invalid_command_and_budget, [setup(setup_demo)]) :-
     user:execute_command(go(west)), assertion(user:kb_turn(0)),
     turn(go(north)),
-    user:adversary_turn,
+    user:adversary_tick,
     assertion(user:kb_adversary_room(thief, shrine)),
     assertion(user:kb_enemy_actions_left(0)).
 
@@ -38,6 +38,18 @@ test(stale_attack, [setup(setup_demo)]) :-
     advance_queue(hunt, hunt(chaser,library), [Action], Rest, Result),
     assertion(Rest == []), assertion(Result == replan(world_rejected(Action))),
     assertion(user:kb_enemy_actions_left(1)).
+
+test(guard_rechecks_thief_from_any_room, [setup(setup_demo)]) :-
+    user:kb_move(thief, cellar),
+    Action = move(thief, cellar, passage),
+    advance_queue(guard, guard_corridor, [Action], [], Rejected),
+    assertion(Rejected = replan(_)),
+    assertion(user:kb_adversary_room(thief, cellar)),
+    assertion(user:kb_enemy_actions_left(1)),
+    user:kb_move(chaser, library),
+    advance_queue(guard, guard_corridor, [Action], [], Executed),
+    assertion(Executed == executed(Action)),
+    assertion(user:kb_adversary_room(thief, passage)).
 
 test(stale_cached_step_is_replanned, [setup(setup_demo)]) :-
     user:reset_adversary(callback(plunit_member3:changing_plan)),

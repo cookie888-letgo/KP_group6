@@ -15,18 +15,18 @@
           ( atomic_list_concat([Dir, '/', F, '.pl'], Path),
             ensure_loaded(Path) )).
 
-% start/0 —— 作业指定入口：打印命令列表 -> 初始化 -> 主循环
+% start_builtin/0 —— 作业指定入口：打印命令列表 -> 初始化 -> 主循环
 % 固定随机种子 20261202，保证 transcript.txt 里的胜利流程可复现。
-start :-
+start_builtin :-
     print_banner,
     print_commands,
     init_kb(20261202),
-    writeln('  (fixed random seed; use start_random. for a new game)'),
+    writeln('  (fixed random seed)'),
     draw_map,
     game_loop.
 
-% start_random/0 —— 用当前时间做种子，每局敌人/环境都不同
-start_random :-
+% start_builtin_random/0 —— 用当前时间做种子，每局敌人/环境都不同
+start_builtin_random :-
     print_banner,
     print_commands,
     get_time(T), Seed is truncate(T),

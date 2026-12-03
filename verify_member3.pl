@@ -242,7 +242,7 @@ run :-
 
 % 端到端夹具：供下面这条命令使用
 %   printf 'go west\nmap\ngo north\ninventory\ngo south\nquit\n' | \
-%     swipl -q -g "consult('verify_member3.pl'), install_e2e_hook, start, halt" clockwork_vault.pl
+%     swipl -q -g "consult('verify_member3.pl'), install_e2e_hook, start_builtin, halt" clockwork_vault.pl
 % 钩子每回合只执行 1 个显式 attack；把敌人挪到玩家房间是测试夹具，
 % 目的是让「同房间」条件成立，好看清引擎会不会又叠加一次内置遭遇。
 % 注意：v3 起默认全队攻击冷却，连续两个有效回合里第 2 次 attack 会被引擎

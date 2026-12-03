@@ -3,7 +3,7 @@
 
 cooperative_action(Phase, Action, Actor) :-
     action_actor(Action, Actor),
-    (   Phase == guard, Action = move(thief, shrine, passage)
+    (   Phase == guard, Action = move(thief, _, passage)
     ->  user:kb_adversary_room(chaser, library)
     ;   true
     ).
