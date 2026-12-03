@@ -43,9 +43,12 @@ game_loop :-
         read_command(C),
         (   C == quit
         ->  kb_set_status(quit), show_ending(quit)
-        ;   execute_command(C),
+        ;   % 只有真正推进了世界的命令才让敌人行动：
+            % 用 turn_count 是否 +1 判定，撞墙/捡空气/背包满都不算。
+            kb_turn(T0),
+            execute_command(C),
             check_outcome,
-            (   kb_status(running), \+ info_command(C)
+            (   kb_status(running), kb_turn(T1), T1 > T0
             ->  adversary_turn, check_outcome
             ;   true
             ),
