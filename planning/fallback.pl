@@ -6,6 +6,7 @@
 %! advance_plan(+Actor, +PlanResult, -Remaining, -Decision) is det.
 %  Execute at most one action for Actor. The caller schedules any replanning.
 advance_plan(Actor, plan([Action|Rest]), Remaining, Decision) :-
+    !,
     (   action_actor(Action, PlannedActor), PlannedActor \== Actor
     ->  Decision = replan(actor_mismatch(Actor, PlannedActor)),
         Remaining = []
@@ -18,8 +19,9 @@ advance_plan(Actor, plan([Action|Rest]), Remaining, Decision) :-
             Remaining = []
         )
     ).
-advance_plan(_, plan([]), [], plan_complete).
+advance_plan(_, plan([]), [], plan_complete) :- !.
 advance_plan(Actor, no_solution, [], Decision) :-
+    !,
     wait_for_next_turn(Actor, no_solution, Decision).
 advance_plan(Actor, error(Reason), [], Decision) :-
     wait_for_next_turn(Actor, planner_error(Reason), Decision).

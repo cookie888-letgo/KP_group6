@@ -32,6 +32,13 @@ parse_action(Line, LineNumber, Action) :-
     ->  get_dict(1, Match, Body),
         split_string(Body, " ", "", Tokens),
         maplist(atom_string, [Name|Arguments], Tokens),
-        Action =.. [Name|Arguments]
+        game_action_name(Name, GameName),
+        Action =.. [GameName|Arguments]
     ;   throw(error(invalid_plan_line(LineNumber, Line), _))
     ).
+
+% The two thief move schemas enforce different PDDL preconditions. The
+% executor and its callers still receive the same move/3 game action.
+game_action_name('move-thief', move) :- !.
+game_action_name('move-thief-to-passage', move) :- !.
+game_action_name(Name, Name).
